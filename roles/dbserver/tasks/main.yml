@@ -1,0 +1,41 @@
+# tasks file for roles/dbserver
+- name: Install psycopg2 for PostgreSQL
+  apt:
+    name: python3-psycopg2
+    state: present
+    update_cache: yes
+
+- name: install sudo
+  apt:
+    name: sudo
+    state: present
+    update_cache: yes
+
+- name: install postgres database
+  apt:
+    name: postgresql
+    state: present
+    update_cache: yes
+
+- name: run postgres
+  service:
+    name: postgresql
+    state: started
+    enabled: yes
+
+- name: Create user with password
+  become: yes
+  become_user: postgres
+  community.postgresql.postgresql_user:
+    name: "{{ db_user }}"
+    password: "{{ db_password }}"
+    state: present
+
+- name: Create database owned by user
+  become: yes
+  become_user: postgres
+  community.postgresql.postgresql_db:
+    name: "{{ db_name }}"
+    owner: "{{ db_user }}"
+    state: present
+
